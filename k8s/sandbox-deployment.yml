@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sandbox-deployment
+  labels:
+    app: sandbox
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sandbox
+  template:
+    metadata:
+      labels:
+        app: sandbox
+    spec:
+     serviceAccountName: resource-manager     
+     containers:
+        - name: main-sandbox
+          image: sandbox:v4
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: main-sandbox
+              containerPort: 3000
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "200Mi"
+            limits:
+              cpu: "500m"
+              memory: "400Mi"
+          readinessProbe:
+            httpGet:
+              path: /api/sandbox/health
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/sandbox/health
+              port: 3000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5

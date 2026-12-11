@@ -16,8 +16,9 @@ spec:
     spec:
       containers:
         - name: router
-          image: router
+          image: router:v3
           imagePullPolicy: IfNotPresent
+
           resources:
             requests:
               cpu: "250m"

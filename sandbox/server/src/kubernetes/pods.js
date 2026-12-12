@@ -54,8 +54,8 @@ export async function createPod(sandboxId) {
                     ]
                 },
                 {
-                    image: 'agent',
-                    imagePullPolicy: "IfNotPresent",
+                    image: 'agent:latest',
+                    imagePullPolicy: "Never",
                     name: "agent-container",
                     ports: [{ containerPort: 3000, name: 'http' }],
                     resources: {

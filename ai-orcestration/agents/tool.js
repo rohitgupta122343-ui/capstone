@@ -6,7 +6,7 @@ import * as z from 'zod'
 const BASE_URL = 'http://127.0.0.1'
 
 const SANDBOX_HOST =
-    '01a26def-676c-7401-8680-a29754cf58cd.agent.localhost'
+    '01a27615-bd60-771b-b632-18a7e32506a4.agent.localhost'
 
 const axiosConfig = {
     headers: {

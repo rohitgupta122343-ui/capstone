@@ -17,7 +17,7 @@ spec:
      serviceAccountName: resource-manager     
      containers:
         - name: main-sandbox
-          image: sandbox:v4
+          image: sandbox:latest
           imagePullPolicy: IfNotPresent
           ports:
             - name: main-sandbox

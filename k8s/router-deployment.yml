@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: router
-          image: router:v3
+          image: router:latest
           imagePullPolicy: IfNotPresent
 
           resources:

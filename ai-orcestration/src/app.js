@@ -27,5 +27,4 @@ app.get('/api/ai/healthz',(req,res)=>{
 
 app.use('/api/ai/agent',agentRouter)
 
-
 export default app

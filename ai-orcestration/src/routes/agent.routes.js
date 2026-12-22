@@ -1,27 +1,45 @@
 
-import {Router} from 'express'
+import { Router } from 'express'
 import agent from '../agents/code.agent.js'
 
 const agentRouter = Router()
 
-agentRouter.post('/invoke',async (req,res)=>{
-
+agentRouter.post('/invoke', async (req, res) => {
     try {
-        
-        const { message } = req.body
-        const response = await agent.invoke({messages:[
+        const { message, projectId } = req.body
+
+        res.writeHead(200, {
+            'Content-Type': 'text/event-stream',
+            'Cache-Control': 'no-cache',
+            'Connection': 'keep-alive'
+        })
+
+        const response = await agent.stream(
             {
-                role:'user',
-                content:message
+                messages: [
+                    {
+                        role: 'user',
+                        content: message
+                    }
+                ]
+            },
+            {
+                context: { projectId },
+                streamMode: 'custom'
             }
-        ]})
-        res.json({response})
+        )
+
+        for await (const chunk of response) {
+            console.log(chunk)
+            res.write(`data: ${chunk}\n\n`)
+        }
+
+        res.end()
 
     } catch (error) {
-        console.log("Error invoking agent",error)
-        res.status(500).json({error:"Failed to invoke agent"})
+        console.log('Error invoking agent', error)
+        res.end()
     }
-
 })
 
 export default agentRouter

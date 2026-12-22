@@ -3,8 +3,8 @@ import axios from 'axios'
 import { tool } from 'langchain'
 import * as z from 'zod'
 
-const BASE_URL =
-    'http://sandbox-service-01a298d4-845d-7719-a076-5942b163821a:3000'
+
+    
 
 const axiosConfig = {
     timeout: 15000
@@ -12,18 +12,16 @@ const axiosConfig = {
 
 // LIST FILES
 export const listFile = tool(
-    async () => {
+    async ({},config) => {
         try {
-            console.log('========')
-            console.log('Using list tool')
-            console.log('========')
 
-            const response = await axios.get(
-                `${BASE_URL}/list-files`,
-                axiosConfig
-            )
+            const writer = config.writer
 
-            console.log('Files:', response.data.files)
+            writer("Listing files in project directory...\n")
+           
+            const response = await axios.get(`http://sandbox-service-${config.context.projectId}:3000/list-files`,axiosConfig)
+
+            writer("Files listed successfully."+ "Files: "+response.data.files.join(",")+"\n")
 
             return JSON.stringify(response.data.files)
 
@@ -45,18 +43,19 @@ export const listFile = tool(
 
 // READ FILES
 export const readFiles = tool(
-    async ({ files }) => {
+    async ({ files=[]},config) => {
         try {
-            console.log('========')
-            console.log('Using read tool')
-            console.log('========')
-
+            
             if (!Array.isArray(files) || files.length === 0) {
                 throw new Error('Please provide a valid files array')
             }
 
+             const writer = config.writer
+
+             writer('Reading files...'+ files.join(",")+"\n")
+
             const response = await axios.get(
-                `${BASE_URL}/read-files`,
+                `http://sandbox-service-${config.context.projectId}:3000/read-files`,
                 {
                     ...axiosConfig,
                     params: {
@@ -65,7 +64,7 @@ export const readFiles = tool(
                 }
             )
 
-            console.log('Read result:', response.data)
+            writer("Files Read successfully.\n")
 
             return JSON.stringify(response.data.files)
 
@@ -93,25 +92,27 @@ export const readFiles = tool(
 
 // UPDATE FILES
 export const updateFiles = tool(
-    async ({ files }) => {
+    async ({ files },config) => {
         try {
-            console.log('========')
-            console.log('Using update tool')
-            console.log('========')
+           
 
             if (!Array.isArray(files) || files.length === 0) {
                 throw new Error('Please provide valid file updates')
             }
 
+             const writer = config.writer
+
+             writer("Updating files.."+files.map(f => f.file).join(",")+"\n")
+
             const response = await axios.patch(
-                `${BASE_URL}/update-file`,
+                `http://sandbox-service-${config.context.projectId}:3000/update-file`,
                 {
                     updates: files
                 },
                 axiosConfig
             )
 
-            console.log('Update result:', response.data)
+            writer('Files updated successfully.\n')
 
             return JSON.stringify(response.data.results)
 

@@ -16,7 +16,7 @@ const agentProxy = {}
 function getProxy(sandboxId) {
     if (!proxies[sandboxId]) {
         proxies[sandboxId] = createProxyMiddleware({
-            target: `http://sandbox-service-${sandboxId}:5173`,
+            target: `http://sandbox-service-${sandboxId}:80`,
             changeOrigin: true,
             ws: true
         })

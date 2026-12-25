@@ -17,8 +17,7 @@ function getProxy(sandboxId) {
     if (!proxies[sandboxId]) {
         proxies[sandboxId] = createProxyMiddleware({
             target: `http://sandbox-service-${sandboxId}:80`,
-            changeOrigin: true,
-            ws: true
+            changeOrigin: true
         })
     }
 
@@ -30,13 +29,13 @@ function getAgentProxy(sandboxId) {
     if (!agentProxy[sandboxId]) {
         agentProxy[sandboxId] = createProxyMiddleware({
             target: `http://sandbox-service-${sandboxId}:3000`,
-            changeOrigin: true,
-            ws: true
+            changeOrigin: true
         })
     }
 
     return agentProxy[sandboxId]
 }
+
 
 // Health check
 app.get('/api/status/healthz', (req, res) => {

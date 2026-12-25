@@ -13,9 +13,10 @@ spec:
     metadata:
       labels:
         app: sandbox
+        tier: api          # NAYI LINE
     spec:
-     serviceAccountName: resource-manager     
-     containers:
+      serviceAccountName: resource-manager
+      containers:
         - name: main-sandbox
           image: sandbox:latest
           imagePullPolicy: IfNotPresent

@@ -3,6 +3,7 @@ import express from 'express'
 import morgan from 'morgan'
 import http from 'http'
 import { createProxyMiddleware } from 'http-proxy-middleware'
+import { refreshTTL } from './config/redis.js'
 
 const app = express()
 const server = http.createServer(app)
@@ -72,7 +73,8 @@ function getSelectedProxy(host) {
 }
 
 // HTTP proxy
-app.use((req, res, next) => {
+// HTTP proxy
+app.use(async (req, res, next) => {
     const proxy = getSelectedProxy(req.headers.host)
 
     if (!proxy) {
@@ -80,6 +82,9 @@ app.use((req, res, next) => {
             message: 'Invalid sandbox hostname'
         })
     }
+
+    const sandboxId = req.headers.host.split('.')[0]
+    await refreshTTL(sandboxId).catch(console.error)
 
     proxy(req, res, next)
 })

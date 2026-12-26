@@ -39,3 +39,15 @@ export const createService = async(sandboxId)=>{
 
     return res
 }
+
+
+export async function deleteService(sandboxId) {
+    
+    const response = await k8sCoreVApi.deleteNamespacedService({
+        namespace: 'default',
+        name: `sandbox-service-${sandboxId}`
+    })
+
+    return response
+
+}

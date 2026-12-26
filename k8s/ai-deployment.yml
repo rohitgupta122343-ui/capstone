@@ -5,7 +5,7 @@ metadata:
   name: ai-deployment
   labels:
     name: ai-deployment
-
+    
 spec:
   replicas: 2
 
@@ -46,7 +46,7 @@ spec:
             - name: GEMINI_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: app-secrets
+                  name: ai-secret
                   key: GEMINI_API_KEY
 
           livenessProbe:

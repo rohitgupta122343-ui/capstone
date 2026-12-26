@@ -126,3 +126,13 @@ export async function createPod(sandboxId) {
         throw error;
     }
 }
+
+export async function deletePod(sandboxId) {
+    const response = await k8sCoreVApi.deleteNamespacedPod({
+        namespace: 'default',
+        name: `sandbox-pod-${sandboxId}`,
+        gracePeriodSeconds: 0
+    })
+
+    return response
+}

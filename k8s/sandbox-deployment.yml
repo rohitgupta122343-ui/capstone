@@ -30,6 +30,12 @@ spec:
             limits:
               cpu: "500m"
               memory: "400Mi"
+          env:
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name:  database
+                  key: REDIS_URL
           readinessProbe:
             httpGet:
               path: /api/sandbox/health

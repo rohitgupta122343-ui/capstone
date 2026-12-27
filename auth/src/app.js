@@ -7,23 +7,30 @@ import passport from 'passport'
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20'
 import cookies from 'cookie-parser'
 import authRouter from './routes/auth.routes.js'
+import cors from 'cors'
 
 const app = express()
 
 app.use(morgan("dev"))
 app.use(cookies())
+app.use(cors({
+    origin:'http://localhost:5173',
+    credentials:true
+}))
 app.use(passport.initialize())
 
 passport.use(new GoogleStrategy({
     clientID: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: '/api/auth/google/callback'
+    callbackURL: 'http://localhost:5173/api/auth/google/callback'
 },(accessToken,refreshToken,profile,done)=>{
 
     return done(null,profile)
 }
 
 ))
+
+app.set('trust proxy',1)
 
 app.get('/_status/healthz',(req,res)=>{
 

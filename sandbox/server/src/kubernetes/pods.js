@@ -1,7 +1,7 @@
 
 import { k8sCoreVApi } from "./config.js";
 
-export async function createPod(sandboxId) {
+export async function createPod(sandboxId, projectId) {
     const podManifest = {
         metadata: {
             name: `sandbox-pod-${sandboxId}`,
@@ -61,8 +61,8 @@ export async function createPod(sandboxId) {
                             memory: "1Gi"
                         },
                         requests: {
-                            cpu: "250m",
-                            memory: "500Mi"
+                            cpu: "100m",
+                            memory: "256Mi"
                         }
                     },
 
@@ -92,10 +92,43 @@ export async function createPod(sandboxId) {
                             memory: "1Gi"
                         },
                         requests: {
-                            cpu: "250m",
-                            memory: "500Mi"
+                            cpu: "100m",
+                            memory: "256Mi"
                         }
                     },
+
+                    volumeMounts: [
+                        {
+                            name: "workspace-volume",
+                            mountPath: "/workspace"
+                        }
+                    ]
+                },
+                {
+                    name: "sync-container",
+                    image: "sync-agent",
+                    imagePullPolicy: "IfNotPresent",
+
+                    resources:{
+                        limits: { cpu:"500m", memory:"1Gi"},
+                        requests:{ cpu:"50m",memory:"128Mi"}
+                    },
+
+                    env: [
+                        { name: "PROJECT_ID", value: projectId },
+                        {
+                            name: "AWS_REGION",
+                            valueFrom: { secretKeyRef: { name: "aws", key: "AWS_REGION" } }
+                        },
+                        {
+                            name: "AWS_ACCESS_KEY_ID",
+                            valueFrom: { secretKeyRef: { name: "aws", key: "AWS_ACCESS_KEY_ID" } }
+                        },
+                        {
+                            name: "AWS_SECRET_ACCESS_KEY",
+                            valueFrom: { secretKeyRef: { name: "aws", key: "AWS_SECRET_ACCESS_KEY" } }
+                        } 
+                    ],
 
                     volumeMounts: [
                         {

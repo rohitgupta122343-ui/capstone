@@ -14,5 +14,5 @@ redis.on('error',()=>{
 })
 
 export async function refreshTTL(sandboxId){
-    await redis.expire(`sandbox:${sandboxId}`,120)
+    await redis.expire(`sandbox:${sandboxId}`,60 *20)
 }

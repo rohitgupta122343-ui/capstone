@@ -1,0 +1,82 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-hover: #21262d;
+  --border: #30363d;
+  --text: #c9d1d9;
+  --text-bright: #f0f6fc;
+  --text-muted: #8b949e;
+  
+  --accent: #238636;
+  --accent-hover: #2ea043;
+  --accent-glow: rgba(35, 134, 54, 0.4);
+
+  --snake-head: #22c55e;
+  --snake-body: #16a34a;
+  --apple: #ef4444;
+  --golden: #eab308;
+  --speed-boost: #38bdf8;
+  --portal: #a855f7;
+
+  --sans: 'Outfit', sans-serif;
+  --mono: 'Press Start 2P', monospace;
+
+  font-family: var(--sans);
+  background-color: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(circle at 50% 10%, #1a2234 0%, #0d1117 70%);
+  background-attachment: fixed;
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+#root {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  cursor: pointer;
+  font-family: var(--sans);
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.05); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 10px var(--accent-glow); }
+  50% { box-shadow: 0 0 25px var(--accent-glow); }
+}

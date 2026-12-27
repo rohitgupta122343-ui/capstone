@@ -5,7 +5,15 @@ import Header from './components/Header'
 import LandingScreen from './components/LandingScreen'
 import PreviewPane from './components/PreviewPane'
 import TerminalPanel from './components/TerminalPanel'
-import { invokeAgent, listFiles, readFile, startSandbox, updateFile } from './lib/api'
+import {
+  createProject,
+  getProjects,
+  invokeAgent,
+  listFiles,
+  readFile,
+  startSandbox,
+  updateFile,
+} from './lib/api'
 
 const MIN_CHAT_WIDTH = 280
 const MAX_CHAT_WIDTH = 600
@@ -13,8 +21,17 @@ const MIN_TERMINAL_HEIGHT = 120
 const MAX_TERMINAL_HEIGHT = 520
 
 export default function App() {
+  // Projects & auth state
+  const [projects, setProjects] = useState([])
+  const [selectedProjectId, setSelectedProjectId] = useState(null)
+  const [isLoadingProjects, setIsLoadingProjects] = useState(true)
+  const [projectsError, setProjectsError] = useState('')
+  const [isCreatingProject, setIsCreatingProject] = useState(false)
+  const [createProjectError, setCreateProjectError] = useState('')
+  const [isAuthRequired, setIsAuthRequired] = useState(false)
+
   // Sandbox session state
-  const [sandbox, setSandbox] = useState(null) // { sandboxId, previewUrl, message }
+  const [sandbox, setSandbox] = useState(null) // { sandboxId, previewUrl, message, projectId, projectTitle }
   const [isStarting, setIsStarting] = useState(false)
   const [startError, setStartError] = useState('')
 
@@ -54,6 +71,55 @@ export default function App() {
   const dragStateRef = useRef(null)
 
   const sandboxId = sandbox?.sandboxId ?? null
+
+  const applyProjectsList = useCallback((list) => {
+    setProjects(list)
+    setIsAuthRequired(false)
+    setSelectedProjectId((prev) => {
+      if (prev && list.some((project) => project._id === prev)) {
+        return prev
+      }
+      return list[0]?._id ?? null
+    })
+  }, [])
+
+  const applyProjectsError = useCallback((err) => {
+    if (err?.status === 401) {
+      setIsAuthRequired(true)
+    }
+    setProjectsError(err?.message || 'Failed to load projects')
+  }, [])
+
+  const loadProjects = useCallback(async () => {
+    setIsLoadingProjects(true)
+    setProjectsError('')
+    try {
+      const list = await getProjects()
+      applyProjectsList(list)
+    } catch (err) {
+      applyProjectsError(err)
+    } finally {
+      setIsLoadingProjects(false)
+    }
+  }, [applyProjectsList, applyProjectsError])
+
+  useEffect(() => {
+    let active = true
+    getProjects()
+      .then((list) => {
+        if (active) applyProjectsList(list)
+      })
+      .catch((err) => {
+        if (active) applyProjectsError(err)
+      })
+      .finally(() => {
+        if (active) setIsLoadingProjects(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [applyProjectsList, applyProjectsError])
 
   const refreshFiles = useCallback(
     async (sandboxIdOverride) => {
@@ -114,12 +180,49 @@ export default function App() {
     }
   }, [sandboxId, activeFile, fileContent])
 
-  const handleStartSandbox = async () => {
+  const handleCreateProject = useCallback(async (title) => {
+    setIsCreatingProject(true)
+    setCreateProjectError('')
+    setStartError('')
+    try {
+      const data = await createProject(title)
+      const created = data.project
+      setIsAuthRequired(false)
+      setProjects((prev) => [created, ...prev.filter((project) => project._id !== created._id)])
+      setSelectedProjectId(created._id)
+      return created
+    } catch (err) {
+      if (err?.status === 401) {
+        setIsAuthRequired(true)
+      }
+      setCreateProjectError(err?.message || 'Failed to create project')
+      return null
+    } finally {
+      setIsCreatingProject(false)
+    }
+  }, [])
+
+  const handleStartSandbox = async (projectIdOverride) => {
+    const targetProjectId =
+      typeof projectIdOverride === 'string' ? projectIdOverride : selectedProjectId
+
+    if (!targetProjectId) {
+      setStartError('Please create or select a project before starting a sandbox.')
+      return
+    }
+
     setIsStarting(true)
     setStartError('')
     try {
-      const data = await startSandbox()
-      setSandbox(data)
+      const data = await startSandbox(targetProjectId)
+      const targetProject = projects.find((project) => project._id === targetProjectId)
+      setIsAuthRequired(false)
+      setSelectedProjectId(targetProjectId)
+      setSandbox({
+        ...data,
+        projectId: targetProjectId,
+        projectTitle: targetProject?.title ?? '',
+      })
       setMessages([])
       setFiles([])
       setActiveFile(null)
@@ -130,6 +233,9 @@ export default function App() {
       setPreviewReloadKey((k) => k + 1)
       refreshFiles(data.sandboxId)
     } catch (err) {
+      if (err?.status === 401) {
+        setIsAuthRequired(true)
+      }
       setStartError(err?.message || 'Failed to start sandbox')
     } finally {
       setIsStarting(false)
@@ -148,6 +254,7 @@ export default function App() {
     setFilesError('')
     setFileError('')
     setStartError('')
+    loadProjects()
   }
 
   const handleSendPrompt = useCallback(
@@ -273,6 +380,19 @@ export default function App() {
   if (!sandbox) {
     return (
       <LandingScreen
+        projects={projects}
+        selectedProjectId={selectedProjectId}
+        onSelectProject={(projectId) => {
+          setSelectedProjectId(projectId)
+          setStartError('')
+        }}
+        isLoadingProjects={isLoadingProjects}
+        projectsError={projectsError}
+        onRefreshProjects={loadProjects}
+        onCreateProject={handleCreateProject}
+        isCreatingProject={isCreatingProject}
+        createProjectError={createProjectError}
+        isAuthRequired={isAuthRequired}
         onStart={handleStartSandbox}
         isStarting={isStarting}
         error={startError}
@@ -283,6 +403,7 @@ export default function App() {
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-[#09090b]">
       <Header
+        projectTitle={sandbox.projectTitle}
         sandboxId={sandbox.sandboxId}
         previewUrl={sandbox.previewUrl}
         activeTab={activeTab}

@@ -45,9 +45,11 @@ router.get('/google/callback', passport.authenticate('google', {
 
         // Set token in cookie
         res.cookie('token', token, {
-            httpOnly: true,         
+            httpOnly: true, 
+            secure:false        
         });
-        res.redirect('/'); // Redirect to your frontend after successful login
+        console.log('HOST:', req.headers.host, '| COOKIE SET:', Boolean(res.getHeader('set-cookie')))
+        res.redirect('http://localhost:5173'); // Redirect to your frontend after successful login
     } catch (err) {
         console.error('Error during Google authentication:', err);
         res.redirect('/'); // Redirect to your frontend on error

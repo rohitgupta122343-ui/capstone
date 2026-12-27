@@ -5,12 +5,13 @@ import {
   Copy,
   ExternalLink,
   Eye,
-  Plus,
+  FolderKanban,
   Terminal as TerminalIcon,
 } from 'lucide-react'
 import { useState } from 'react'
 
 export default function Header({
+  projectTitle,
   sandboxId,
   previewUrl,
   activeTab,
@@ -41,14 +42,14 @@ export default function Header({
 
   return (
     <header className="flex h-12 shrink-0 items-center justify-between border-b border-zinc-800/80 bg-[#0d0d10] px-3.5">
-      {/* Left: Brand & Sandbox ID */}
+      {/* Left: Brand, Project Title & Sandbox ID */}
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/20 text-indigo-400 ring-1 ring-indigo-500/30">
             <Box className="h-4 w-4" />
           </div>
           <span className="hidden text-sm font-semibold tracking-tight text-zinc-100 sm:inline">
-            Sandbox Studio
+            {projectTitle || 'Sandbox Studio'}
           </span>
         </div>
 
@@ -129,10 +130,10 @@ export default function Header({
           type="button"
           onClick={onNewSandbox}
           className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-1 text-xs font-medium text-indigo-300 transition-colors hover:bg-indigo-500/25 hover:text-indigo-200"
-          title="Create a new sandbox"
+          title="Back to projects"
         >
-          <Plus className="h-3.5 w-3.5" />
-          <span className="hidden lg:inline">New</span>
+          <FolderKanban className="h-3.5 w-3.5" />
+          <span className="hidden lg:inline">Projects</span>
         </button>
       </div>
     </header>

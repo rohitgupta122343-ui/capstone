@@ -52,33 +52,82 @@ function createNetworkError(method, endpoint, err) {
   return wrapped
 }
 
-/**
- * Create a new sandbox instance.
- * Proxied: POST /api/sandbox/start -> http://localhost/api/sandbox/start
- * Returns: { message, sandboxId, previewUrl }
- */
-export async function startSandbox() {
-  const endpoint = '/api/sandbox/start'
+async function requestJson(method, endpoint, { body, credentials, headers = {} } = {}) {
   let response
   try {
     response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      method,
+      credentials,
+      headers: body !== undefined ? { 'Content-Type': 'application/json', ...headers } : headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
     })
   } catch (err) {
-    throw createNetworkError('POST', endpoint, err)
+    throw createNetworkError(method, endpoint, err)
   }
 
   if (!response.ok) {
-    throw await createHttpError('POST', endpoint, response)
+    throw await createHttpError(method, endpoint, response)
   }
 
-  const data = await response.json()
-  if (!data.sandboxId || !data.previewUrl) {
+  return response.json()
+}
+
+/**
+ * Retrieve all projects belonging to the authenticated user.
+ * Proxied: GET /api/sandbox/project -> http://localhost/api/sandbox/project
+ * Returns: Project[]
+ */
+export async function getProjects() {
+  const endpoint = '/api/sandbox/project'
+  const data = await requestJson('GET', endpoint, {
+    credentials: 'include',
+  })
+  return Array.isArray(data?.projects) ? data.projects : []
+}
+
+/**
+ * Create a new project for the authenticated user.
+ * Proxied: POST /api/sandbox/project -> http://localhost/api/sandbox/project
+ * Returns: { message, project }
+ */
+export async function createProject(title) {
+  const trimmedTitle = typeof title === 'string' ? title.trim() : ''
+  if (!trimmedTitle) {
+    throw new Error('Project title is required')
+  }
+
+  const endpoint = '/api/sandbox/project'
+  const data = await requestJson('POST', endpoint, {
+    credentials: 'include',
+    body: { title: trimmedTitle },
+  })
+
+  if (!data?.project?._id) {
+    throw new Error(`POST ${endpoint} returned an invalid response without project._id`)
+  }
+
+  return data
+}
+
+/**
+ * Create a new sandbox instance for a project.
+ * Proxied: POST /api/sandbox/start -> http://localhost/api/sandbox/start
+ * Returns: { message, sandboxId, previewUrl }
+ */
+export async function startSandbox(projectId) {
+  if (!projectId) {
+    throw new Error('projectId is required to start a sandbox')
+  }
+
+  const endpoint = '/api/sandbox/start'
+  const data = await requestJson('POST', endpoint, {
+    credentials: 'include',
+    body: { projectId },
+  })
+
+  if (!data?.sandboxId || !data?.previewUrl) {
     throw new Error(
-      `POST ${endpoint} returned HTTP ${response.status} with missing sandboxId or previewUrl`,
+      `POST ${endpoint} returned missing sandboxId or previewUrl`,
     )
   }
 
@@ -235,6 +284,7 @@ export async function invokeAgent({ message, projectId, onEvent, onDone, onError
     try {
       response = await fetch(endpoint, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'text/event-stream',

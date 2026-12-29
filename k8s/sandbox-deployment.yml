@@ -18,7 +18,7 @@ spec:
       serviceAccountName: resource-manager
       containers:
         - name: main-sandbox
-          image: sandbox:latest
+          image: 904325153554.dkr.ecr.ap-southeast-2.amazonaws.com/sandbox:v3
           imagePullPolicy: IfNotPresent
           ports:
             - name: main-sandbox

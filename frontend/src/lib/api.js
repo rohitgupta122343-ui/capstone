@@ -1,3 +1,14 @@
+// AGENT_FETCH_FIX: live site par /agent/<id>/... ko agent domain par bhejo
+if (!['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+  const originalFetch = window.fetch.bind(window)
+  window.fetch = (input, init) => {
+    if (typeof input === 'string') {
+      input = input.replace(/^\/agent\/([^/]+)/, 'https://$1.agent.codespace-studio.bbroot.com')
+    }
+    return originalFetch(input, init)
+  }
+}
+export const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname)
 /**
  * All API requests go through the Vite dev proxy configured in vite.config.js:
  * - /api/*                          -> http://localhost/api/*
@@ -10,7 +21,7 @@ export function getAgentBaseUrl(sandboxId) {
 }
 
 export function getAgentHost(sandboxId) {
-  return `${sandboxId}.agent.localhost`
+  return (isLocal ? `${sandboxId}.agent.localhost` : `${sandboxId}.agent.codespace-studio.bbroot.com`)
 }
 
 export function getTerminalSocketPath(sandboxId) {

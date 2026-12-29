@@ -2,7 +2,8 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-const TARGET = 'http://127.0.0.1:80'
+const DOMAIN = '13.211.115.16.sslip.io'
+const TARGET = `http://${DOMAIN}`
 
 // /agent/<id>/... aur /socket-proxy/<id>/... ko sandbox tak bhejta hai
 function sandboxProxy(prefix, ws = false) {
@@ -16,7 +17,7 @@ function sandboxProxy(prefix, ws = false) {
       const setHost = (proxyReq, req) => {
         // originalUrl mein rewrite se pehle wala path hota hai
         const id = (req.originalUrl || req.url).match(pattern)?.[1] || req._sandboxId
-        if (id) proxyReq.setHeader('Host', `${id}.agent.localhost`)
+        if (id) proxyReq.setHeader('Host', `${id}.agent.${DOMAIN}`)
       }
       proxy.on('proxyReq', setHost)
       proxy.on('proxyReqWs', setHost)

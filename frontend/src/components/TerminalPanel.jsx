@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { io } from 'socket.io-client'
-import { getAgentHost, getTerminalSocketPath } from '../lib/api'
+import { getAgentHost, getTerminalSocketPath, isLocal } from '../lib/api'
 
 export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
   const containerRef = useRef(null)
@@ -23,9 +23,9 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
   const [statusMessage, setStatusMessage] = useState('')
   const [reconnectToken, setReconnectToken] = useState(0)
   const [showSettings, setShowSettings] = useState(false)
-  const [socketUrl, setSocketUrl] = useState(() => window.location.origin)
-  const [useProxy, setUseProxy] = useState(true)
-  const [draftUrl, setDraftUrl] = useState(() => window.location.origin)
+  const [socketUrl, setSocketUrl] = useState(() => isLocal ? window.location.origin : `https://${getAgentHost(sandboxId)}`)
+  const [useProxy, setUseProxy] = useState(isLocal)
+  const [draftUrl, setDraftUrl] = useState(() => isLocal ? window.location.origin : `https://${getAgentHost(sandboxId)}`)
 
   const agentHost = getAgentHost(sandboxId)
   const socketPath = useProxy ? getTerminalSocketPath(sandboxId) : '/socket.io'

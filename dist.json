@@ -1,0 +1,214 @@
+{
+    "CallerReference":  "codespace-studio-frontend-1",
+    "Aliases":  {
+                    "Quantity":  2,
+                    "Items":  [
+                                  "codespace-studio.bbroot.com",
+                                  "www.codespace-studio.bbroot.com"
+                              ]
+                },
+    "DefaultRootObject":  "index.html",
+    "Origins":  {
+                    "Quantity":  2,
+                    "Items":  [
+                                  {
+                                      "Id":  "eks-backend",
+                                      "DomainName":  "ab762a16001ca4932a5d7f5d835ce0cf-1006192811.ap-southeast-2.elb.amazonaws.com",
+                                      "OriginPath":  "",
+                                      "CustomHeaders":  {
+                                                            "Quantity":  0
+                                                        },
+                                      "CustomOriginConfig":  {
+                                                                 "HTTPPort":  80,
+                                                                 "HTTPSPort":  443,
+                                                                 "OriginProtocolPolicy":  "http-only",
+                                                                 "OriginSslProtocols":  {
+                                                                                            "Quantity":  4,
+                                                                                            "Items":  [
+                                                                                                          "SSLv3",
+                                                                                                          "TLSv1",
+                                                                                                          "TLSv1.1",
+                                                                                                          "TLSv1.2"
+                                                                                                      ]
+                                                                                        },
+                                                                 "OriginReadTimeout":  30,
+                                                                 "OriginKeepaliveTimeout":  5,
+                                                                 "IpAddressType":  "ipv4"
+                                                             },
+                                      "ConnectionAttempts":  3,
+                                      "ConnectionTimeout":  10,
+                                      "OriginShield":  {
+                                                           "Enabled":  false
+                                                       },
+                                      "OriginAccessControlId":  ""
+                                  },
+                                  {
+                                      "Id":  "s3-frontend",
+                                      "DomainName":  "codespace-studio-frontend.s3-website-ap-southeast-2.amazonaws.com",
+                                      "OriginPath":  "",
+                                      "CustomHeaders":  {
+                                                            "Quantity":  0
+                                                        },
+                                      "CustomOriginConfig":  {
+                                                                 "HTTPPort":  80,
+                                                                 "HTTPSPort":  443,
+                                                                 "OriginProtocolPolicy":  "http-only",
+                                                                 "OriginSslProtocols":  {
+                                                                                            "Quantity":  3,
+                                                                                            "Items":  [
+                                                                                                          "TLSv1",
+                                                                                                          "TLSv1.1",
+                                                                                                          "TLSv1.2"
+                                                                                                      ]
+                                                                                        },
+                                                                 "OriginReadTimeout":  30,
+                                                                 "OriginKeepaliveTimeout":  5
+                                                             },
+                                      "ConnectionAttempts":  3,
+                                      "ConnectionTimeout":  10,
+                                      "OriginShield":  {
+                                                           "Enabled":  false
+                                                       },
+                                      "OriginAccessControlId":  ""
+                                  }
+                              ]
+                },
+    "OriginGroups":  {
+                         "Quantity":  0
+                     },
+    "DefaultCacheBehavior":  {
+                                 "TargetOriginId":  "s3-frontend",
+                                 "TrustedSigners":  {
+                                                        "Enabled":  false,
+                                                        "Quantity":  0
+                                                    },
+                                 "TrustedKeyGroups":  {
+                                                          "Enabled":  false,
+                                                          "Quantity":  0
+                                                      },
+                                 "ViewerProtocolPolicy":  "redirect-to-https",
+                                 "AllowedMethods":  {
+                                                        "Quantity":  2,
+                                                        "Items":  [
+                                                                      "HEAD",
+                                                                      "GET"
+                                                                  ],
+                                                        "CachedMethods":  {
+                                                                              "Quantity":  2,
+                                                                              "Items":  [
+                                                                                            "HEAD",
+                                                                                            "GET"
+                                                                                        ]
+                                                                          }
+                                                    },
+                                 "SmoothStreaming":  false,
+                                 "Compress":  true,
+                                 "LambdaFunctionAssociations":  {
+                                                                    "Quantity":  0
+                                                                },
+                                 "FunctionAssociations":  {
+                                                              "Quantity":  0
+                                                          },
+                                 "FieldLevelEncryptionId":  "",
+                                 "CachePolicyId":  "658327ea-f89d-4fab-a63d-7e88639e58f6",
+                                 "GrpcConfig":  {
+                                                    "Enabled":  false
+                                                }
+                             },
+    "CacheBehaviors":  {
+                           "Quantity":  1,
+                           "Items":  [
+                                         {
+                                             "PathPattern":  "/api/*",
+                                             "TargetOriginId":  "eks-backend",
+                                             "TrustedSigners":  {
+                                                                    "Enabled":  false,
+                                                                    "Quantity":  0
+                                                                },
+                                             "TrustedKeyGroups":  {
+                                                                      "Enabled":  false,
+                                                                      "Quantity":  0
+                                                                  },
+                                             "ViewerProtocolPolicy":  "redirect-to-https",
+                                             "AllowedMethods":  {
+                                                                    "Quantity":  7,
+                                                                    "Items":  [
+                                                                                  "HEAD",
+                                                                                  "DELETE",
+                                                                                  "POST",
+                                                                                  "GET",
+                                                                                  "OPTIONS",
+                                                                                  "PUT",
+                                                                                  "PATCH"
+                                                                              ],
+                                                                    "CachedMethods":  {
+                                                                                          "Quantity":  2,
+                                                                                          "Items":  [
+                                                                                                        "HEAD",
+                                                                                                        "GET"
+                                                                                                    ]
+                                                                                      }
+                                                                },
+                                             "SmoothStreaming":  false,
+                                             "Compress":  true,
+                                             "LambdaFunctionAssociations":  {
+                                                                                "Quantity":  0
+                                                                            },
+                                             "FunctionAssociations":  {
+                                                                          "Quantity":  0
+                                                                      },
+                                             "FieldLevelEncryptionId":  "",
+                                             "CachePolicyId":  "4135ea2d-6df8-44a3-9df3-4b5a84be39ad",
+                                             "OriginRequestPolicyId":  "216adef6-5c7f-47e4-b989-5492eafa07d3",
+                                             "GrpcConfig":  {
+                                                                "Enabled":  false
+                                                            }
+                                         }
+                                     ]
+                       },
+    "CustomErrorResponses":  {
+                                 "Quantity":  2,
+                                 "Items":  [
+                                               {
+                                                   "ErrorCode":  403,
+                                                   "ResponsePagePath":  "/index.html",
+                                                   "ResponseCode":  "200",
+                                                   "ErrorCachingMinTTL":  10
+                                               },
+                                               {
+                                                   "ErrorCode":  404,
+                                                   "ResponsePagePath":  "/index.html",
+                                                   "ResponseCode":  "200",
+                                                   "ErrorCachingMinTTL":  10
+                                               }
+                                           ]
+                             },
+    "Comment":  "codespace studio",
+    "Logging":  {
+                    "Enabled":  false,
+                    "IncludeCookies":  false,
+                    "Bucket":  "",
+                    "Prefix":  ""
+                },
+    "PriceClass":  "PriceClass_All",
+    "Enabled":  true,
+    "ViewerCertificate":  {
+                              "CloudFrontDefaultCertificate":  false,
+                              "ACMCertificateArn":  "arn:aws:acm:us-east-1:904325153554:certificate/0da71f26-3b82-4454-9267-75d980208952",
+                              "SSLSupportMethod":  "sni-only",
+                              "MinimumProtocolVersion":  "TLSv1.2_2021",
+                              "Certificate":  "arn:aws:acm:us-east-1:904325153554:certificate/0da71f26-3b82-4454-9267-75d980208952",
+                              "CertificateSource":  "acm"
+                          },
+    "Restrictions":  {
+                         "GeoRestriction":  {
+                                                "RestrictionType":  "none",
+                                                "Quantity":  0
+                                            }
+                     },
+    "WebACLId":  "",
+    "HttpVersion":  "http2",
+    "IsIPV6Enabled":  true,
+    "ContinuousDeploymentPolicyId":  "",
+    "Staging":  false
+}

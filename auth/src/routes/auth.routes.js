@@ -49,7 +49,7 @@ router.get('/google/callback', passport.authenticate('google', {
             secure:false        
         });
         console.log('HOST:', req.headers.host, '| COOKIE SET:', Boolean(res.getHeader('set-cookie')))
-        res.redirect('http://localhost:5173'); // Redirect to your frontend after successful login
+        res.redirect('https://www.codespace-studio.bbroot.com'); // Redirect to your frontend after successful login
     } catch (err) {
         console.error('Error during Google authentication:', err);
         res.redirect('/'); // Redirect to your frontend on error

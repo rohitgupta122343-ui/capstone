@@ -56,7 +56,7 @@ function getSelectedProxy(host) {
     const hostname = (host || '').split(':')[0]
 
     const match = hostname.match(
-        /^([a-f0-9-]+)\.(agent|preview)\.localhost$/
+        /^([a-f0-9-]+)\.(agent|preview)\.(?:localhost|codespace-studio\.bbroot\.com)$/
     )
 
     if (!match) {

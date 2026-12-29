@@ -14,7 +14,7 @@ const app = express()
 app.use(morgan("dev"))
 app.use(cookies())
 app.use(cors({
-    origin:'http://localhost:5173',
+    origin:'https://www.codespace-studio.bbroot.com',
     credentials:true
 }))
 app.use(passport.initialize())
@@ -22,7 +22,7 @@ app.use(passport.initialize())
 passport.use(new GoogleStrategy({
     clientID: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: 'http://localhost:5173/api/auth/google/callback'
+    callbackURL: 'https://www.codespace-studio.bbroot.com/api/auth/google/callback'
 },(accessToken,refreshToken,profile,done)=>{
 
     return done(null,profile)

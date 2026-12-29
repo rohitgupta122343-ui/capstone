@@ -24,7 +24,7 @@ export async function createPod(sandboxId, projectId) {
             initContainers: [
                 {
                     name: "init-container",
-                    image: "template:latest",
+                    image: "904325153554.dkr.ecr.ap-southeast-2.amazonaws.com/template:v1",
                     imagePullPolicy: "IfNotPresent",
 
                     command: [
@@ -45,7 +45,7 @@ export async function createPod(sandboxId, projectId) {
             containers: [
                 {
                     name: "sandbox-container",
-                    image: "template:latest",
+                    image: "904325153554.dkr.ecr.ap-southeast-2.amazonaws.com/template:v1",
                     imagePullPolicy: "IfNotPresent",
 
                     ports: [
@@ -76,7 +76,7 @@ export async function createPod(sandboxId, projectId) {
 
                 {
                     name: "agent-container",
-                    image: "agent:latest",
+                    image: "904325153554.dkr.ecr.ap-southeast-2.amazonaws.com/agent:v1",
                     imagePullPolicy: "IfNotPresent",
 
                     ports: [
@@ -106,7 +106,7 @@ export async function createPod(sandboxId, projectId) {
                 },
                 {
                     name: "sync-container",
-                    image: "sync-agent",
+                    image: "904325153554.dkr.ecr.ap-southeast-2.amazonaws.com/sync-agent:v1",
                     imagePullPolicy: "IfNotPresent",
 
                     resources:{

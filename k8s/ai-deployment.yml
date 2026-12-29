@@ -20,7 +20,7 @@ spec:
 
     spec:
       containers:
-        - image: ai-orchestration
+        - image: 904325153554.dkr.ecr.ap-southeast-2.amazonaws.com/ai-orchestration
           name: ai-server
 
           ports:

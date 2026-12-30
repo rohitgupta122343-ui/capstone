@@ -92,27 +92,25 @@ export const readFiles = tool(
 
 // UPDATE FILES
 export const updateFiles = tool(
-    async ({ files },config) => {
+    async ({ files }, config) => {
         try {
-           
+            const writer = config.writer
 
-            if (!Array.isArray(files) || files.length === 0) {
-                throw new Error('Please provide valid file updates')
-            }
-
-             const writer = config.writer
-
-             writer("Updating files.."+files.map(f => f.file).join(",")+"\n")
+            writer?.("Updating files.." + files.map(f => f.file).join(",") + "\n")
 
             const response = await axios.patch(
                 `http://sandbox-service-${config.context.projectId}:3000/update-file`,
-                {
-                    updates: files
-                },
+                { updates: files },
                 axiosConfig
             )
 
-            writer('Files updated successfully.\n')
+            const failed = response.data.results.filter(r =>
+                Object.values(r)[0].startsWith('Error')
+            )
+
+            writer?.(failed.length
+                ? 'Some files failed to update.\n'
+                : 'Files updated successfully.\n')
 
             return JSON.stringify(response.data.results)
 
@@ -132,13 +130,11 @@ export const updateFiles = tool(
             files: z.array(
                 z.object({
                     file: z.string().describe(
-                        'Absolute or project-relative file path'
+                        'Project-relative file path, e.g. src/App.jsx'
                     ),
-                    content: z.string().describe(
-                        'Complete new file content'
-                    )
+                    content: z.string().describe('Complete new file content')
                 })
-            )
+            ).min(1)
         })
     }
 )
@@ -165,6 +161,41 @@ export const deleteFiles = tool(
         description: 'Delete files that are no longer needed in the project.',
         schema: z.object({
             files: z.array(z.string()).min(1).describe('File paths to delete')
+        })
+    }
+)
+
+
+export const installPackages = tool(
+    async ({ packages }, config) => {
+        config.writer?.('Installing packages..' + packages.join(',') + '\n')
+
+        // har 10s mein update, taaki stream idle na rahe
+        const ping = setInterval(() => config.writer?.('Still installing...\n'), 10000)
+
+        try {
+            await axios.post(
+                `http://sandbox-service-${config.context.projectId}:3000/install-packages`,
+                { packages },
+                { timeout: 130000 } // npm install 15s se zyada le sakta hai
+            )
+
+            config.writer?.('Packages installed.\n')
+            return `Installed: ${packages.join(', ')}`
+        } catch (error) {
+            const reason = error.response?.data?.stderr || error.response?.data?.error || error.message
+            console.log('INSTALL ERROR:', reason)
+            config.writer?.('Package install failed.\n')
+            return `Install failed: ${reason}`
+        } finally {
+            clearInterval(ping)
+        }
+    },
+    {
+        name: 'install_packages',
+        description: 'Install npm packages in the user project. Call this before importing a package that is not in package.json.',
+        schema: z.object({
+            packages: z.array(z.string()).min(1).describe('npm package names, e.g. lucide-react')
         })
     }
 )

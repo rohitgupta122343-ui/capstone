@@ -28,11 +28,26 @@ channel.consume('auth_notification_queue',async (msg)=>{
         console.log('received msg ',messageContent)
     try {
         
-        const { useId,timestamp,email } = JSON.parse(messageContent)
+        const { useId,email } = JSON.parse(messageContent)
+
+        const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) + ' IST';
         
-       const subject = 'New Login Notification';
-            const text = `A new login was detected for your account at ${timestamp}. If this was not you, please secure your account immediately.`;
-            const html = `<p>A new login was detected for your account at <strong>${timestamp}</strong>. If this was not you, please secure your account immediately.</p>`;
+       const subject = 'Thank You for Logging In - Codespace Studio';
+const text = `Thank you for logging in to Codespace Studio! You signed in at ${timestamp}. Happy coding! If this was not you, please secure your account immediately.`;
+const html = `
+  <div style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 8px;">
+    <h2 style="color: #111827;">Welcome back to Codespace Studio 👋</h2>
+    <p>Thank you for logging in! You signed in at <strong>${timestamp}</strong>.</p>
+    <p>Happy coding! 🚀</p>
+    <p>
+      <a href="https://codespace-studio.bbroot.com" style="display: inline-block; padding: 10px 18px; background: #2563eb; color: #ffffff; text-decoration: none; border-radius: 6px;">
+        Open Codespace Studio
+      </a>
+    </p>
+    <hr style="border: none; border-top: 1px solid #e5e7eb;">
+    <p style="font-size: 12px; color: #6b7280;">If this was not you, please secure your account immediately.</p>
+  </div>
+`;
 
             await sendEmail(email, subject, text, html);
         channel.ack(msg)

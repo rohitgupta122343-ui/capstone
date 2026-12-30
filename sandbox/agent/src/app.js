@@ -221,5 +221,53 @@ app.post('/create-files',async (req,res)=>{
 })
 
 })
+const PROTECTED = ['package.json', 'package-lock.json', 'index.html', 'vite.config.js', 'dockerfile', 'src/main.jsx']
+
+app.delete('/delete-file', async (req, res) => {
+    const { files } = req.body || {}
+
+    if (!Array.isArray(files)) {
+        return res.status(400).json({ message: 'files array required', status: 'error' })
+    }
+
+    const results = await Promise.all(files.map(async (file) => {
+        const filePath = path.join(WORKING_DIR, String(file))
+        const relativePath = path.relative(WORKING_DIR, filePath)
+
+        if (!filePath.startsWith(WORKING_DIR + path.sep) || PROTECTED.includes(relativePath)) {
+            return { [file]: 'not allowed' }
+        }
+
+        try {
+            await fs.promises.unlink(filePath)
+            return { [file]: 'File deleted successfully' }
+        } catch (err) {
+            return { [file]: `Error deleting file ${err.message}` }
+        }
+    }))
+
+    res.status(200).json({ message: 'File delete results', results })
+})
+app.delete('/delete-file', express.json(), async (req, res) => {
+    const { files } = req.body || {}
+    if (!Array.isArray(files)) return res.status(400).json({ message: 'files array required' })
+
+    const results = await Promise.all(files.map(async (file) => {
+        const full = path.resolve(ROOT, file)
+        const relative = path.relative(ROOT, full)
+
+        if (!full.startsWith(ROOT + path.sep) || PROTECTED.includes(relative)) {
+            return { file, status: 'not allowed' }
+        }
+        try {
+            await fs.unlink(full)
+            return { file, status: 'deleted' }
+        } catch (error) {
+            return { file, status: error.message }
+        }
+    }))
+
+    res.json({ results })
+})
 
 export default httpServer

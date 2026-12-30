@@ -142,3 +142,29 @@ export const updateFiles = tool(
         })
     }
 )
+
+export const deleteFiles = tool(
+    async ({ files }, config) => {
+        try {
+            config.writer?.("Deleting files.." + files.join(",") + "\n")
+
+            const response = await axios.delete(
+                `http://sandbox-service-${config.context.projectId}:3000/delete-file`,
+                { ...axiosConfig, data: { files } }
+            )
+
+            config.writer?.('Delete request finished.\n')
+            return JSON.stringify(response.data.results)
+        } catch (error) {
+            console.log('DELETE ERROR:', error.message, error.response?.data)
+            throw error
+        }
+    },
+    {
+        name: 'delete_files',
+        description: 'Delete files that are no longer needed in the project.',
+        schema: z.object({
+            files: z.array(z.string()).min(1).describe('File paths to delete')
+        })
+    }
+)

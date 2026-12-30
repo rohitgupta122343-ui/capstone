@@ -40,7 +40,7 @@ const html = `
     <p>Thank you for logging in! You signed in at <strong>${timestamp}</strong>.</p>
     <p>Happy coding! 🚀</p>
     <p>
-      <a href="https://codespace-studio.bbroot.com" style="display: inline-block; padding: 10px 18px; background: #2563eb; color: #ffffff; text-decoration: none; border-radius: 6px;">
+      <a href="https://www.codespace-studio.bbroot.com" style="display: inline-block; padding: 10px 18px; background: #2563eb; color: #ffffff; text-decoration: none; border-radius: 6px;">
         Open Codespace Studio
       </a>
     </p>

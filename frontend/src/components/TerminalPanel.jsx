@@ -205,12 +205,12 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
         : 'bg-red-400'
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col bg-[#09090b]">
+    <div className="relative flex h-full min-h-0 w-full min-w-0 flex-col bg-[#09090b]">
       {/* Terminal Header */}
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-zinc-800/80 bg-[#0d0d10] px-3">
-        <div className="flex items-center gap-2.5">
+      <div className="flex min-h-11 shrink-0 items-center justify-between gap-2 border-b border-zinc-800/80 bg-[#0d0d10] px-3 md:h-9 md:min-h-0">
+        <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex items-center gap-1.5 text-xs font-medium text-zinc-200">
-            <TerminalIcon className="h-3.5 w-3.5 text-emerald-400" />
+            <TerminalIcon className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
             Terminal
           </div>
 
@@ -223,7 +223,7 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
           </span>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
             onClick={() => {
@@ -231,7 +231,7 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
               setShowSettings((prev) => !prev)
             }}
             title="Socket.IO connection settings"
-            className={`inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded transition-colors ${
+            className={`inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded transition-colors md:h-6 md:w-6 ${
               showSettings
                 ? 'bg-zinc-800 text-zinc-100'
                 : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
@@ -244,7 +244,7 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
             type="button"
             onClick={handleReconnect}
             title="Reconnect terminal"
-            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200 md:h-6 md:w-6"
           >
             <RotateCw className="h-3.5 w-3.5" />
           </button>
@@ -253,7 +253,7 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
             type="button"
             onClick={handleClear}
             title="Clear terminal"
-            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200 md:h-6 md:w-6"
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
@@ -262,7 +262,7 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
             type="button"
             onClick={onClose}
             title="Hide terminal"
-            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200"
+            className="hidden h-6 w-6 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-200 md:inline-flex"
           >
             <ChevronDown className="h-4 w-4" />
           </button>
@@ -280,7 +280,7 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
             type="text"
             value={draftUrl}
             onChange={(e) => setDraftUrl(e.target.value)}
-            className="min-w-[200px] flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-200 focus:border-indigo-500 focus:outline-none"
+            className="min-h-10 w-full min-w-0 flex-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-200 focus:border-indigo-500 focus:outline-none sm:w-auto sm:min-w-[200px] md:min-h-0"
           />
           <button
             type="button"
@@ -290,7 +290,7 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
               setSocketUrl(window.location.origin)
               setShowSettings(false)
             }}
-            className="cursor-pointer rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-700"
+            className="min-h-10 cursor-pointer rounded border border-zinc-700 bg-zinc-800 px-3 py-1 text-[11px] text-zinc-300 hover:bg-zinc-700 md:min-h-0 md:px-2"
           >
             Use Vite Proxy
           </button>
@@ -302,13 +302,13 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
               setSocketUrl(`http://${agentHost}`)
               setShowSettings(false)
             }}
-            className="cursor-pointer rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-[11px] text-zinc-300 hover:bg-zinc-700"
+            className="min-h-10 cursor-pointer rounded border border-zinc-700 bg-zinc-800 px-3 py-1 text-[11px] text-zinc-300 hover:bg-zinc-700 md:min-h-0 md:px-2"
           >
             Use Agent Host
           </button>
           <button
             type="submit"
-            className="cursor-pointer rounded bg-indigo-500 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-indigo-400"
+            className="min-h-10 cursor-pointer rounded bg-indigo-500 px-3 py-1 text-[11px] font-medium text-white hover:bg-indigo-400 md:min-h-0 md:px-2.5"
           >
             Reconnect
           </button>
@@ -325,7 +325,7 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
           <button
             type="button"
             onClick={handleReconnect}
-            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded border border-red-500/40 bg-red-500/20 px-2 py-0.5 text-[11px] font-medium text-red-100 transition-colors hover:bg-red-500/30"
+            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1 rounded border border-red-500/40 bg-red-500/20 px-3 py-0.5 text-[11px] font-medium text-red-100 transition-colors hover:bg-red-500/30 md:min-h-0 md:px-2"
           >
             <RotateCw className="h-3 w-3" />
             Reconnect
@@ -334,7 +334,10 @@ export default function TerminalPanel({ sandboxId, onClose, onStatusChange }) {
       )}
 
       {/* xterm.js container */}
-      <div ref={containerRef} className="min-h-0 flex-1 overflow-hidden bg-[#09090b]" />
+      <div
+        ref={containerRef}
+        className="min-h-0 w-full max-w-full flex-1 overflow-hidden bg-[#09090b]"
+      />
     </div>
   )
 }

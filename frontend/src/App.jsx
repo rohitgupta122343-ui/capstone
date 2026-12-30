@@ -1,3 +1,4 @@
+import { Code2, Eye, Sparkles, Terminal as TerminalIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import ChatPanel from './components/ChatPanel'
 import CodeEditorPane from './components/CodeEditorPane'
@@ -37,6 +38,8 @@ export default function App() {
 
   // Workspace layout state
   const [activeTab, setActiveTab] = useState('preview') // 'preview' | 'code'
+  const [mobileTab, setMobileTab] = useState('chat') // 'chat' | 'preview' | 'code' | 'terminal'
+  const [isChatOpen, setIsChatOpen] = useState(true)
   const [isTerminalOpen, setIsTerminalOpen] = useState(true)
   const [terminalStatus, setTerminalStatus] = useState('connecting')
   const [chatWidth, setChatWidth] = useState(380)
@@ -229,6 +232,8 @@ export default function App() {
       setFileContent('')
       setSavedContent('')
       setActiveTab('preview')
+      setMobileTab('chat')
+      setIsChatOpen(true)
       setIsTerminalOpen(true)
       setPreviewReloadKey((k) => k + 1)
       refreshFiles(data.sandboxId)
@@ -370,6 +375,13 @@ export default function App() {
     document.body.style.cursor = type === 'chat' ? 'col-resize' : 'row-resize'
   }, [])
 
+  const handleMobileTabChange = useCallback((tab) => {
+    setMobileTab(tab)
+    if (tab === 'preview' || tab === 'code') {
+      setActiveTab(tab)
+    }
+  }, [])
+
   // Abort SSE stream on unmount
   useEffect(() => {
     return () => {
@@ -400,6 +412,13 @@ export default function App() {
     )
   }
 
+  const mobileStatusDotColor =
+    terminalStatus === 'connected'
+      ? 'bg-emerald-400'
+      : terminalStatus === 'connecting'
+        ? 'bg-amber-400 animate-pulse'
+        : 'bg-zinc-500'
+
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-[#09090b]">
       <Header
@@ -408,24 +427,66 @@ export default function App() {
         previewUrl={sandbox.previewUrl}
         activeTab={activeTab}
         onTabChange={setActiveTab}
+        isChatOpen={isChatOpen}
+        onToggleChat={() => setIsChatOpen((prev) => !prev)}
         isTerminalOpen={isTerminalOpen}
         onToggleTerminal={() => setIsTerminalOpen((prev) => !prev)}
         terminalStatus={terminalStatus}
         onNewSandbox={handleNewSandbox}
       />
 
+      {/* Mobile Tab Switcher */}
+      <nav
+        aria-label="Workspace views"
+        className="flex shrink-0 border-b border-zinc-800/80 bg-[#0d0d10] md:hidden"
+      >
+        {[
+          { id: 'chat', label: 'AI Chat', icon: Sparkles },
+          { id: 'preview', label: 'Preview', icon: Eye },
+          { id: 'code', label: 'Code', icon: Code2 },
+          { id: 'terminal', label: 'Terminal', icon: TerminalIcon },
+        ].map(({ id, label, icon: Icon }) => {
+          const isActive = mobileTab === id
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => handleMobileTabChange(id)}
+              className={`inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 border-b-2 px-2 text-xs font-medium transition-colors ${
+                isActive
+                  ? 'border-indigo-500 bg-zinc-900/60 text-zinc-100'
+                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
+              }`}
+            >
+              {id === 'terminal' && (
+                <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${mobileStatusDotColor}`} />
+              )}
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{label}</span>
+            </button>
+          )
+        })}
+      </nav>
+
       {/* Main Split Workspace */}
-      <div ref={workspaceRef} className="flex min-h-0 flex-1 overflow-hidden">
+      <div ref={workspaceRef} className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
         {/* Left AI Chat Pane */}
         <div
-          style={{ width: `${chatWidth}px` }}
-          className="h-full shrink-0 border-r border-zinc-800/80"
+          style={{ '--chat-width': `${chatWidth}px` }}
+          className={`${
+            mobileTab === 'chat' ? 'flex w-full flex-col' : 'hidden'
+          } ${
+            isChatOpen
+              ? 'md:block md:w-72 lg:w-80 xl:w-[var(--chat-width)]'
+              : 'md:hidden xl:block xl:w-[var(--chat-width)]'
+          } h-full shrink-0 border-zinc-800/80 md:border-r`}
         >
           <ChatPanel
             messages={messages}
             isStreaming={isStreaming}
             onSend={handleSendPrompt}
             onStop={handleStopStreaming}
+            onCollapse={() => setIsChatOpen(false)}
           />
         </div>
 
@@ -434,13 +495,22 @@ export default function App() {
           role="separator"
           aria-orientation="vertical"
           onPointerDown={(e) => handleStartDrag('chat', e)}
-          className="resize-handle-x w-1 shrink-0 bg-transparent transition-colors hover:bg-indigo-500/60"
+          className="resize-handle-x hidden w-1 shrink-0 bg-transparent transition-colors hover:bg-indigo-500/60 xl:block"
         />
 
         {/* Right Pane: Preview/Code + Terminal */}
-        <div ref={rightPaneRef} className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <div
+          ref={rightPaneRef}
+          className={`${
+            mobileTab === 'chat' ? 'hidden md:flex' : 'flex'
+          } min-w-0 flex-1 flex-col overflow-hidden`}
+        >
           {/* Top Preview / Code Editor */}
-          <div className="min-h-0 flex-1 overflow-hidden">
+          <div
+            className={`${
+              mobileTab === 'terminal' ? 'hidden md:block' : 'block'
+            } min-h-0 flex-1 overflow-hidden`}
+          >
             {activeTab === 'preview' ? (
               <PreviewPane
                 previewUrl={sandbox.previewUrl}
@@ -473,12 +543,18 @@ export default function App() {
             aria-orientation="horizontal"
             onPointerDown={(e) => handleStartDrag('terminal', e)}
             className={`resize-handle-y h-1 shrink-0 border-t border-zinc-800/80 bg-transparent transition-colors hover:bg-indigo-500/60 ${
-              isTerminalOpen ? '' : 'hidden'
+              isTerminalOpen ? 'hidden md:block' : 'hidden'
             }`}
           />
           <div
-            style={{ height: `${terminalHeight}px` }}
-            className={isTerminalOpen ? 'shrink-0 overflow-hidden' : 'hidden'}
+            style={{ '--terminal-height': `${terminalHeight}px` }}
+            className={`${
+              mobileTab === 'terminal' ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'hidden'
+            } ${
+              isTerminalOpen
+                ? 'md:block md:h-[var(--terminal-height)] md:flex-none md:shrink-0 md:overflow-hidden'
+                : 'md:hidden'
+            }`}
           >
             <TerminalPanel
               sandboxId={sandbox.sandboxId}

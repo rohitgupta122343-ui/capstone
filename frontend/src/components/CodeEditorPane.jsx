@@ -6,8 +6,10 @@ import {
   Folder,
   FolderOpen,
   Loader2,
+  PanelLeft,
   RefreshCw,
   Save,
+  X,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { buildFileTree, getFileAccentColor } from '../lib/fileTree'
@@ -24,7 +26,7 @@ function TreeNode({ node, depth, expandedFolders, onToggleFolder, activeFile, on
           type="button"
           onClick={() => onToggleFolder(node.path)}
           style={{ paddingLeft: `${depth * 12 + 8}px` }}
-          className="flex w-full cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-left text-xs text-zinc-300 transition-colors hover:bg-zinc-800/70"
+          className="flex min-h-10 w-full cursor-pointer items-center gap-1.5 rounded px-2 py-2 text-left text-xs text-zinc-300 transition-colors hover:bg-zinc-800/70 md:min-h-0 md:py-1"
         >
           {isExpanded ? (
             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-zinc-500" />
@@ -63,7 +65,7 @@ function TreeNode({ node, depth, expandedFolders, onToggleFolder, activeFile, on
       type="button"
       onClick={() => onSelectFile(node.path)}
       style={{ paddingLeft: `${depth * 12 + 24}px` }}
-      className={`flex w-full cursor-pointer items-center gap-1.5 rounded px-2 py-1 text-left text-xs transition-colors ${
+      className={`flex min-h-10 w-full cursor-pointer items-center gap-1.5 rounded px-2 py-2 text-left text-xs transition-colors md:min-h-0 md:py-1 ${
         isActive
           ? 'bg-indigo-500/20 text-indigo-200'
           : 'text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-200'
@@ -92,6 +94,7 @@ export default function CodeEditorPane({
   onSaveFile,
 }) {
   const [expandedFolders, setExpandedFolders] = useState(() => new Set(['src', 'public']))
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() => !activeFile)
   const tree = useMemo(() => buildFileTree(files), [files])
 
   const isDirty = activeFile !== null && fileContent !== savedContent
@@ -134,23 +137,54 @@ export default function CodeEditorPane({
     }
   }
 
+  const handleSelectFile = (path) => {
+    onSelectFile(path)
+    setIsSidebarOpen(false)
+  }
+
   return (
-    <div className="flex h-full min-h-0 bg-[#0b0b0e]">
+    <div className="relative flex h-full min-h-0 w-full min-w-0 overflow-hidden bg-[#0b0b0e]">
+      {/* Mobile backdrop for file explorer drawer */}
+      {isSidebarOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setIsSidebarOpen(false)}
+          className="absolute inset-0 z-10 bg-black/50 md:hidden"
+        />
+      )}
+
       {/* File explorer sidebar */}
-      <aside className="flex w-56 shrink-0 flex-col border-r border-zinc-800/80 bg-[#0d0d10]">
-        <div className="flex h-10 shrink-0 items-center justify-between border-b border-zinc-800/80 px-3">
+      <aside
+        className={`${
+          isSidebarOpen
+            ? 'absolute inset-y-0 left-0 z-20 flex w-64 max-w-[85%] shadow-2xl'
+            : 'hidden'
+        } shrink-0 flex-col border-r border-zinc-800/80 bg-[#0d0d10] md:static md:z-auto md:flex md:w-48 md:max-w-none md:shadow-none lg:w-56`}
+      >
+        <div className="flex min-h-12 shrink-0 items-center justify-between border-b border-zinc-800/80 px-3 md:h-10 md:min-h-0">
           <span className="text-[11px] font-semibold tracking-wider text-zinc-400 uppercase">
             Files
           </span>
-          <button
-            type="button"
-            onClick={onRefreshFiles}
-            disabled={isLoadingFiles}
-            title="Refresh file list"
-            className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${isLoadingFiles ? 'animate-spin' : ''}`} />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={onRefreshFiles}
+              disabled={isLoadingFiles}
+              title="Refresh file list"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-50 md:h-6 md:w-6"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isLoadingFiles ? 'animate-spin' : ''}`} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen(false)}
+              title="Close file explorer"
+              aria-label="Close file explorer"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 md:hidden"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-1.5">
@@ -160,7 +194,7 @@ export default function CodeEditorPane({
               <button
                 type="button"
                 onClick={onRefreshFiles}
-                className="inline-flex cursor-pointer items-center gap-1 rounded border border-red-500/40 bg-red-500/15 px-2 py-0.5 text-[10px] font-medium text-red-200 transition-colors hover:bg-red-500/25"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded border border-red-500/40 bg-red-500/15 px-3 py-1 text-[10px] font-medium text-red-200 transition-colors hover:bg-red-500/25 md:min-h-0 md:px-2 md:py-0.5"
               >
                 <RefreshCw className="h-2.5 w-2.5" />
                 Retry
@@ -184,7 +218,7 @@ export default function CodeEditorPane({
                 expandedFolders={expandedFolders}
                 onToggleFolder={toggleFolder}
                 activeFile={activeFile}
-                onSelectFile={onSelectFile}
+                onSelectFile={handleSelectFile}
               />
             ))
           )}
@@ -194,8 +228,17 @@ export default function CodeEditorPane({
       {/* Code editor area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Editor toolbar */}
-        <div className="flex h-10 shrink-0 items-center justify-between border-b border-zinc-800/80 bg-[#0d0d10] px-3">
+        <div className="flex min-h-12 shrink-0 items-center justify-between gap-2 border-b border-zinc-800/80 bg-[#0d0d10] px-2.5 md:h-10 md:min-h-0 md:px-3">
           <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen((prev) => !prev)}
+              title="Toggle file explorer"
+              aria-label="Toggle file explorer"
+              className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md border border-zinc-800 bg-zinc-900/60 text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-zinc-100 md:hidden"
+            >
+              <PanelLeft className="h-4 w-4" />
+            </button>
             {activeFile ? (
               <>
                 <FileCode2 className={`h-3.5 w-3.5 shrink-0 ${getFileAccentColor(activeFile)}`} />
@@ -208,16 +251,18 @@ export default function CodeEditorPane({
                 )}
               </>
             ) : (
-              <span className="text-xs text-zinc-500">Select a file to inspect or edit</span>
+              <span className="truncate text-xs text-zinc-500">
+                Select a file to inspect or edit
+              </span>
             )}
           </div>
 
           {activeFile && (
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               {saveSuccess && (
                 <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400">
                   <Check className="h-3 w-3" />
-                  Saved
+                  <span className="hidden sm:inline">Saved</span>
                 </span>
               )}
               <button
@@ -225,7 +270,7 @@ export default function CodeEditorPane({
                 onClick={onSaveFile}
                 disabled={!isDirty || isSavingFile || isLoadingFile}
                 title="Save file (Ctrl+S)"
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-indigo-500 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-indigo-400 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-md bg-indigo-500 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-indigo-400 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-500 md:min-h-0 md:px-2.5"
               >
                 {isSavingFile ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -247,7 +292,7 @@ export default function CodeEditorPane({
                 <button
                   type="button"
                   onClick={() => onSelectFile(activeFile)}
-                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded border border-red-500/40 bg-red-500/15 px-2 py-0.5 text-[11px] font-medium text-red-200 transition-colors hover:bg-red-500/25"
+                  className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1 rounded border border-red-500/40 bg-red-500/15 px-3 py-1 text-[11px] font-medium text-red-200 transition-colors hover:bg-red-500/25 md:min-h-0 md:px-2 md:py-0.5"
                 >
                   <RefreshCw className="h-3 w-3" />
                   Retry
@@ -257,7 +302,7 @@ export default function CodeEditorPane({
           )}
 
           {!activeFile ? (
-            <div className="flex h-full flex-col items-center justify-center text-center text-zinc-500">
+            <div className="flex h-full flex-col items-center justify-center px-4 text-center text-zinc-500">
               <FileCode2 className="mb-2 h-8 w-8 text-zinc-700" />
               <p className="text-xs">Choose a file from the explorer to start editing</p>
             </div>
@@ -289,7 +334,7 @@ export default function CodeEditorPane({
                   minHeight: '100%',
                   height: `${lineNumbers.length * 24 + 24}px`,
                 }}
-                className="w-full flex-1 resize-none overflow-x-auto overflow-y-hidden whitespace-pre bg-transparent px-4 py-3 font-mono text-[12.5px] leading-6 text-zinc-200 focus:outline-none"
+                className="min-w-0 w-full flex-1 resize-none overflow-x-auto overflow-y-hidden whitespace-pre bg-transparent px-4 py-3 font-mono text-[12.5px] leading-6 text-zinc-200 focus:outline-none"
               />
             </div>
           )}

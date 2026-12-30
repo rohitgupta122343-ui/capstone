@@ -5,6 +5,7 @@ import {
   FileEdit,
   FolderSearch,
   Loader2,
+  PanelLeftClose,
   Send,
   Sparkles,
   Square,
@@ -48,7 +49,7 @@ function getEventIcon(text = '') {
   return <Sparkles className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
 }
 
-export default function ChatPanel({ messages, isStreaming, onSend, onStop }) {
+export default function ChatPanel({ messages, isStreaming, onSend, onStop, onCollapse }) {
   const [input, setInput] = useState('')
   const bottomRef = useRef(null)
   const textareaRef = useRef(null)
@@ -82,19 +83,32 @@ export default function ChatPanel({ messages, isStreaming, onSend, onStop }) {
   }
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-[#0c0c0f]">
+    <section className="flex h-full min-h-0 w-full min-w-0 flex-col bg-[#0c0c0f]">
       {/* Chat header */}
       <div className="flex h-10 shrink-0 items-center justify-between border-b border-zinc-800/80 px-3.5">
         <div className="flex items-center gap-2 text-xs font-medium text-zinc-200">
           <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
           AI Agent
         </div>
-        {isStreaming && (
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-indigo-300">
-            <Loader2 className="h-3 w-3 animate-spin" />
-            Generating...
-          </span>
-        )}
+        <div className="flex items-center gap-2">
+          {isStreaming && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] text-indigo-300">
+              <Loader2 className="h-3 w-3 animate-spin" />
+              Generating...
+            </span>
+          )}
+          {onCollapse && (
+            <button
+              type="button"
+              onClick={onCollapse}
+              title="Collapse AI chat"
+              aria-label="Collapse AI chat"
+              className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 md:inline-flex xl:hidden"
+            >
+              <PanelLeftClose className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Messages area */}
@@ -116,7 +130,7 @@ export default function ChatPanel({ messages, isStreaming, onSend, onStop }) {
                   key={prompt}
                   type="button"
                   onClick={() => onSend(prompt)}
-                  className="cursor-pointer rounded-lg border border-zinc-800/90 bg-zinc-900/50 px-3 py-2 text-left text-xs text-zinc-300 transition-colors hover:border-indigo-500/40 hover:bg-zinc-900 hover:text-zinc-100"
+                  className="min-h-10 cursor-pointer rounded-lg border border-zinc-800/90 bg-zinc-900/50 px-3 py-2.5 text-left text-xs text-zinc-300 transition-colors hover:border-indigo-500/40 hover:bg-zinc-900 hover:text-zinc-100 md:min-h-0 md:py-2"
                 >
                   {prompt}
                 </button>
@@ -214,7 +228,7 @@ export default function ChatPanel({ messages, isStreaming, onSend, onStop }) {
               <button
                 type="button"
                 onClick={onStop}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-red-500/20 px-2.5 py-1.5 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/30"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-red-500/20 px-3.5 py-1.5 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/30 md:min-h-0 md:px-2.5"
               >
                 <Square className="h-3 w-3 fill-current" />
                 Stop
@@ -223,7 +237,7 @@ export default function ChatPanel({ messages, isStreaming, onSend, onStop }) {
               <button
                 type="submit"
                 disabled={!input.trim()}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-500 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-500 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-40 md:min-h-0 md:px-2.5"
               >
                 <Send className="h-3 w-3" />
                 Send

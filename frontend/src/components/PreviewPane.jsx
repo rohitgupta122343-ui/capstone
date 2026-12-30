@@ -87,20 +87,20 @@ export default function PreviewPane({ previewUrl, reloadKey, onReload }) {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#09090b]">
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-col bg-[#09090b]">
       {/* Browser toolbar */}
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b border-zinc-800/80 bg-[#0d0d10] px-3">
+      <div className="flex min-h-12 shrink-0 items-center gap-1.5 border-b border-zinc-800/80 bg-[#0d0d10] px-2 md:h-10 md:min-h-0 md:gap-2 md:px-3">
         <button
           type="button"
           onClick={handleManualReload}
           title="Reload preview"
-          className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+          className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 md:h-7 md:w-7"
         >
           <RotateCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin text-indigo-400' : ''}`} />
         </button>
 
         {/* Address bar */}
-        <div className="flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md border border-zinc-800 bg-zinc-950/80 px-2.5">
+        <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border border-zinc-800 bg-zinc-950/80 px-2.5 md:h-7">
           <Globe
             className={`h-3 w-3 shrink-0 ${
               status === 'error'
@@ -118,7 +118,7 @@ export default function PreviewPane({ previewUrl, reloadKey, onReload }) {
           type="button"
           onClick={handleToggleAutoRetry}
           title="Automatically retry loading preview every 3s until ready"
-          className={`inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border px-2 text-[11px] font-medium transition-colors ${
+          className={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-2.5 text-[11px] font-medium transition-colors md:h-7 md:px-2 ${
             autoRetry
               ? 'border-indigo-500/40 bg-indigo-500/20 text-indigo-300'
               : 'border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
@@ -154,7 +154,7 @@ export default function PreviewPane({ previewUrl, reloadKey, onReload }) {
           target="_blank"
           rel="noopener noreferrer"
           title="Open preview in new tab"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100"
+          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 md:h-7 md:w-7"
         >
           <ExternalLink className="h-3.5 w-3.5" />
         </a>
@@ -175,7 +175,7 @@ export default function PreviewPane({ previewUrl, reloadKey, onReload }) {
             <button
               type="button"
               onClick={handleManualReload}
-              className="inline-flex cursor-pointer items-center gap-1 rounded border border-amber-500/40 bg-amber-500/20 px-2.5 py-1 text-[11px] font-medium text-amber-100 transition-colors hover:bg-amber-500/30"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded border border-amber-500/40 bg-amber-500/20 px-3 py-1 text-[11px] font-medium text-amber-100 transition-colors hover:bg-amber-500/30 md:min-h-0 md:px-2.5"
             >
               <RotateCw className="h-3 w-3" />
               Retry Now
@@ -184,7 +184,7 @@ export default function PreviewPane({ previewUrl, reloadKey, onReload }) {
               <button
                 type="button"
                 onClick={handleToggleAutoRetry}
-                className="cursor-pointer rounded border border-zinc-700 bg-zinc-900/80 px-2.5 py-1 text-[11px] text-zinc-200 transition-colors hover:bg-zinc-800"
+                className="min-h-10 cursor-pointer rounded border border-zinc-700 bg-zinc-900/80 px-3 py-1 text-[11px] text-zinc-200 transition-colors hover:bg-zinc-800 md:min-h-0 md:px-2.5"
               >
                 Auto-retry
               </button>
@@ -194,7 +194,7 @@ export default function PreviewPane({ previewUrl, reloadKey, onReload }) {
       )}
 
       {/* Iframe host */}
-      <div className="relative flex flex-1 items-start justify-center overflow-auto bg-zinc-950 p-0">
+      <div className="relative flex w-full min-w-0 flex-1 items-start justify-center overflow-auto bg-zinc-950 p-0">
         {isLoading && (
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-0.5 overflow-hidden bg-zinc-800">
             <div className="h-full w-1/3 animate-pulse bg-indigo-500" />

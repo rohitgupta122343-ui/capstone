@@ -2,8 +2,8 @@
 import axios from 'axios'
 import { tool } from 'langchain'
 import * as z from 'zod'
-
-
+import { transformSync } from 'esbuild'
+import { spawn } from 'child_process'
     
 
 const axiosConfig = {
@@ -91,15 +91,52 @@ export const readFiles = tool(
 )
 
 // UPDATE FILES
+
+// UPDATE FILES
+async function validate(files, baseUrl) {
+    const res = await axios.get(`${baseUrl}/read-files`, {
+        ...axiosConfig, params: { files: 'package.json' }
+    })
+    const pkg = JSON.parse(Object.values(res.data.files[0])[0])
+    const installed = { ...pkg.dependencies, ...pkg.devDependencies }
+    const errors = []
+
+    for (const { file, content } of files) {
+        if (!/\.(js|jsx)$/.test(file)) continue
+
+        try {
+            transformSync(content, { loader: 'jsx' })
+        } catch (e) {
+            errors.push(`${file}: ${e.message}`)
+            continue
+        }
+
+        const imports = content.matchAll(/^\s*(?:import|export)\s(?:[^'";]*?from\s*)?['"]([^'"]+)['"]/gm)
+        for (const [, path] of imports) {
+            if (/^(\.|\/|node:|virtual:)/.test(path)) continue
+            const name = path.split('/').slice(0, path.startsWith('@') ? 2 : 1).join('/')
+            if (!installed[name]) errors.push(`${file}: "${name}" not installed, call install_packages first`)
+        }
+    }
+    return errors
+}
+
 export const updateFiles = tool(
     async ({ files }, config) => {
-        try {
-            const writer = config.writer
+        const writer = config.writer // sabse pehle
+        const baseUrl = `http://sandbox-service-${config.context.projectId}:3000`
 
-            writer?.("Updating files.." + files.map(f => f.file).join(",") + "\n")
+        try {
+            const errors = await validate(files, baseUrl)
+            if (errors.length) {
+                writer?.('Validation failed, files not saved.\n')
+                return `Not saved. Fix and resend all files:\n${errors.join('\n')}`
+            }
+
+            writer?.('Updating files..' + files.map(f => f.file).join(',') + '\n')
 
             const response = await axios.patch(
-                `http://sandbox-service-${config.context.projectId}:3000/update-file`,
+                `${baseUrl}/update-file`,
                 { updates: files },
                 axiosConfig
             )
@@ -113,12 +150,8 @@ export const updateFiles = tool(
                 : 'Files updated successfully.\n')
 
             return JSON.stringify(response.data.results)
-
         } catch (error) {
-            console.log('UPDATE ERROR:', error.message)
-            console.log('ERROR CODE:', error.code)
-            console.log('ERROR RESPONSE:', error.response?.data)
-
+            console.log('UPDATE ERROR:', error.message, error.code, error.response?.data)
             throw error
         }
     },
@@ -129,9 +162,7 @@ export const updateFiles = tool(
         schema: z.object({
             files: z.array(
                 z.object({
-                    file: z.string().describe(
-                        'Project-relative file path, e.g. src/App.jsx'
-                    ),
+                    file: z.string().describe('Project-relative file path, e.g. src/App.jsx'),
                     content: z.string().describe('Complete new file content')
                 })
             ).min(1)

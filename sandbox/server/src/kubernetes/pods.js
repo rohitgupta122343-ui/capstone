@@ -76,7 +76,7 @@ export async function createPod(sandboxId, projectId) {
 
                 {
                     name: "agent-container",
-                    image: "904325153554.dkr.ecr.ap-southeast-2.amazonaws.com/agent:v7",
+                    image: "904325153554.dkr.ecr.ap-southeast-2.amazonaws.com/agent:v8",
                     imagePullPolicy: "IfNotPresent",
 
                     ports: [
